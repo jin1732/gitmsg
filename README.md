@@ -32,7 +32,7 @@ aws-cloud-infra/
 │   ├── architecture.png        # VPC · Subnet · IGW · EC2 · SG 아키텍처 다이어그램
 │   ├── troubleshooting.md      # 트러블슈팅 보고서
 │   └── cleanup-checklist.md    # 리소스 정리 체크리스트
-├── screenshots/                # 외부 접속 검증 스크린샷
+├── images/                     # 외부 접속 검증 스크린샷
 ├── .gitignore
 └── README.md
 ```
