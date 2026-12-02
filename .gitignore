@@ -1,3 +1,7 @@
 .DS_Store
 *.pem
 *.key
+# 인증 정보
+.env
+.aws/
+credentials

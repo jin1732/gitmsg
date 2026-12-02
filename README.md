@@ -59,7 +59,7 @@ git branch -m main
 git add .
 git commit -m "로컬 폴더 + Git/GitHub 세팅"
 
-git remote add origin https://github.com/<본인ID>/aws-cloud-infra.git
+git remote add origin https://github.com/<본인ID>/gitmsg.git
 git push -u origin main
 ```
 
