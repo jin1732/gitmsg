@@ -57,7 +57,7 @@ gitmsg
 git init
 git branch -m main
 git add .
-git commit -m "chore: 1단계 - 프로젝트 초기 세팅"
+git commit -m "로컬 폴더 + Git/GitHub 세팅"
 
 git remote add origin https://github.com/<본인ID>/aws-cloud-infra.git
 git push -u origin main
