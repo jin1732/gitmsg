@@ -71,11 +71,13 @@ git push -u origin main
 .DS_Store
 *.pem
 *.key
+# 인증 정보
+.env
+.aws/
+credentials
 ```
 
 ### 학습한 주요 용어
-- **Git**: 소스 코드의 변경 이력을 관리하는 버전 관리 시스템입니다. 언제, 누가, 무엇을 바꿨는지 추적할 수 있습니다.
-- **GitHub**: Git 저장소를 원격으로 호스팅하는 플랫폼입니다. 협업과 결과물 제출에 활용합니다.
 - **Branch(main)**: 작업의 흐름을 분기하는 단위입니다. 기본 브랜치를 `master` 대신 `main`으로 사용합니다.
 - **.gitignore**: Git이 추적하지 않을 파일 목록을 정의하는 파일입니다. 키페어처럼 외부에 노출되면 안 되는 파일을 제외합니다.
 
@@ -92,19 +94,72 @@ git push -u origin main
 3. **AWS Management Console 액세스** 활성화
 4. 콘솔 비밀번호 설정 → 사용자 생성 완료
 
-### ② 권한 그룹 생성 및 정책 연결
+### ② 커스텀 인라인 정책 생성 및 연결
 
-1. **IAM** → **사용자 그룹** → **그룹 생성**
-2. 그룹 이름 입력 (예: `dev-group`)
-3. 권한 정책 연결: 필요한 서비스만 선택하여 추가
+관리형 정책(`AmazonEC2FullAccess` 등)은 실습에 불필요한 권한까지 포함되어 최소권한 원칙에 맞지 않습니다.
+EC2·VPC의 생성, 조회, 태그, 연결 작업만 허용하는 직접 정책을 작성합니다.
 
-| 정책 이름 | 설명 |
-|---|---|
-| `AmazonEC2FullAccess` | EC2 인스턴스 생성·관리 |
-| `AmazonVPCFullAccess` | VPC·서브넷·라우팅 테이블 관리 |
-| `AmazonS3ReadOnlyAccess` | S3 버킷 읽기 전용 |
+1. **IAM** → **정책** → **정책 생성** → **JSON** 탭 선택
+2. 아래 정책 입력 후 저장 (정책 이름: `dev-ec2-vpc-policy`)
 
-4. 생성한 그룹에 `dev-user` 추가
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "EC2Actions",
+      "Effect": "Allow",
+      "Action": [
+        "ec2:RunInstances",
+        "ec2:TerminateInstances",
+        "ec2:DescribeInstances",
+        "ec2:DescribeInstanceTypes",
+        "ec2:DescribeImages",
+        "ec2:CreateKeyPair",
+        "ec2:DeleteKeyPair",
+        "ec2:DescribeKeyPairs",
+        "ec2:CreateTags",
+        "ec2:DescribeTags"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "VPCActions",
+      "Effect": "Allow",
+      "Action": [
+        "ec2:CreateVpc",
+        "ec2:DeleteVpc",
+        "ec2:DescribeVpcs",
+        "ec2:CreateSubnet",
+        "ec2:DeleteSubnet",
+        "ec2:DescribeSubnets",
+        "ec2:ModifySubnetAttribute",
+        "ec2:CreateInternetGateway",
+        "ec2:DeleteInternetGateway",
+        "ec2:AttachInternetGateway",
+        "ec2:DetachInternetGateway",
+        "ec2:DescribeInternetGateways",
+        "ec2:CreateRouteTable",
+        "ec2:DeleteRouteTable",
+        "ec2:CreateRoute",
+        "ec2:DeleteRoute",
+        "ec2:AssociateRouteTable",
+        "ec2:DisassociateRouteTable",
+        "ec2:DescribeRouteTables",
+        "ec2:CreateSecurityGroup",
+        "ec2:DeleteSecurityGroup",
+        "ec2:AuthorizeSecurityGroupIngress",
+        "ec2:RevokeSecurityGroupIngress",
+        "ec2:DescribeSecurityGroups"
+      ],
+      "Resource": "*"
+    }
+  ]
+}
+```
+
+3. **IAM** → **사용자 그룹** → **그룹 생성** (이름: `dev-group`)
+4. 그룹에 `dev-ec2-vpc-policy` 연결 → `dev-user` 추가
 
 ### ③ 액세스 키 발급 (CLI용)
 
