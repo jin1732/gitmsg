@@ -20,13 +20,22 @@
 
 >## 2. 사전 준비: AWS 계정 생성
 
-### AWS 계정 가입 후 루트 계정 MFA 설정 (보안 필수)
-1. [https://aws.amazon.com/ko/]접속 → **무료(기본)로 시작하기**
-- ⚠️ 프리 티어(Free Tier)를 활용하면 12개월간 EC2 t2.micro 등 주요 서비스를 무료로 사용
-2. 우측 상단 계정명 → **보안 자격 증명**
-3. **멀티 팩터 인증(MFA)** → **MFA 활성화**
-4. 인증 앱(Microsoft Authenticator 등) 연결 후 완료
-- 루트 계정에 MFA를 설정하지 않으면 계정 탈취 시 모든 리소스가 위험에 노출됩니다.
+### ① AWS 계정 생성
+- [https://signin.aws.amazon.com/signup?request_type=register]접속 
+- 이메일을 사용하여 AWS 계정 생성
+- 루트 사용자 계정으로 로그인
+- 계정 생성 및 기본 정보 설정 완료
+
+### ② AWS Organizations 설정
+- [https://console.aws.amazon.com/organizations/]접속 
+- Management Account 생성 확인
+- 프로젝트용 계정 Next Big Thing 생성 확인
+- Organizations의 Advanced features 활성화 완료
+
+### ③ 서울 리전 설정
+- AWS 콘솔의 리전 표시 설정에서 서울 리전 추가
+- 리전 코드: ap-northeast-2
+- 서울 리전 선택 후 VPC 콘솔 접속 확인
 
 ### 학습한 주요 용어
 - **루트 계정**: AWS 가입 시 생성되는 최고 권한 계정입니다. MFA 설정 후 평소에는 사용하지 않습니다.
@@ -78,7 +87,6 @@ credentials
 ```
 
 ### 학습한 주요 용어
-- **Branch(main)**: 작업의 흐름을 분기하는 단위입니다. 기본 브랜치를 `master` 대신 `main`으로 사용합니다.
 - **.gitignore**: Git이 추적하지 않을 파일 목록을 정의하는 파일입니다. 키페어처럼 외부에 노출되면 안 되는 파일을 제외합니다.
 
 <br><br>
