@@ -37,9 +37,31 @@
 - 리전 코드: ap-northeast-2
 - 서울 리전 선택 후 VPC 콘솔 접속 확인
 
+### ④ 보안 설정
+
+#### 루트 사용자 계정의 MFA 설정 진행
+- AWS Root 사용자로 로그인
+- MFA 장치 유형에서 Authenticator app 선택
+- MFA 장치 이름: AWS-Root-MFA
+- Microsoft Authenticator 앱으로 QR 코드 스캔
+- 앱에서 생성된 연속된 6자리 인증 코드 2개 입력
+- Register MFA를 눌러 등록 완료
+- 등록 성공 메시지 확인
+- IAM 대시보드에서 '루트 사용자에게 MFA 있음' 초록색 체크 표시 확인
+![MFA 등록 성공](images/보안1_MFA등록.png)
+
+#### AWS 보안 자격 증명에서 MFA 설정 확인
+- AWS 보안 자격 증명 접속
+- 멀티 팩터 인증(MFA) 항목에서 등록 상태 확인
+- MFA 장치 유형: 가상(Virtual)
+- MFA 장치 식별자: AWS-Root-MFA
+- 등록된 MFA 장치 수: 1개
+![MFA 등록 상태 확인](images/보안2_MFA등록확인.png)
+
 ### 학습한 주요 용어
 - **루트 계정**: AWS 가입 시 생성되는 최고 권한 계정입니다. MFA 설정 후 평소에는 사용하지 않습니다.
-- **MFA (Multi-Factor Authentication)**: 비밀번호 외에 추가 인증 수단을 요구하는 보안 방식입니다.
+- **가상MFA (Virtual Multi-Factor Authentication)**: 스마트폰의 인증 앱을 이용해 일회용 인증 코드를 생성하는 비밀번호 외에 추가 인증 수단을 요구하는 보안 방식입니다.
+- **Authenticator app**: Microsoft Authenticator와 같은 인증 앱으로, AWS 로그인 시 추가 인증 코드를 제공합니다.
 
 <br><br>
 
