@@ -11,8 +11,8 @@
 - Cloud Provider: Amazon Web Services (AWS)
 - Region: 서울 (ap-northeast-2)
 - Account: IAM 사용자 (루트 계정 미사용)
-- Instance: t2.micro (프리 티어)
-- OS: Ubuntu LTS
+- Instance: t3.micro
+- OS: Amazon Linux 2023
 - Storage: EBS 8GiB
 - Web Server: Nginx
 
@@ -113,105 +113,77 @@ credentials
 
 <br><br>
 
->## 4. IAM 사용자 생성 + 최소권한 정책
+>## 4. IAM 사용자 및 최소 권한 설정
 
-루트 계정은 모든 권한을 가지므로 일상적인 작업에 사용하면 보안 위협이 큽니다. IAM 사용자를 별도로 생성하고 필요한 권한만 부여하는 최소권한 원칙을 적용합니다.
+과제 요구사항에 따라 IAM 사용자를 생성하고 EC2/VPC 구성에 필요한 작업 중심으로 권한을 제한하였다. `AdministratorAccess`는 부여하지 않았으며, 서울 리전(`ap-northeast-2`)에서 작업하도록 정책에 리전 조건을 설정하였다.
 
 ### ① IAM 사용자 생성
 
-1. AWS 콘솔 → **IAM** → **사용자** → **사용자 생성**
-2. 사용자 이름 입력 (예: `dev-user`)
-3. **AWS Management Console 액세스** 활성화
-4. 콘솔 비밀번호 설정 → 사용자 생성 완료
+| 항목 | 설정 내용 |
+|---|---|
+| IAM 사용자 | `cloud-mission-user` |
+| 콘솔 액세스 | 활성화 |
+| MFA | 가상 MFA 디바이스 등록 |
+| 사용자 그룹 | `dev-group` |
 
-### ② 커스텀 인라인 정책 생성 및 연결
+사용자 로그인 시 MFA 인증을 사용하도록 설정하였다.
 
-관리형 정책(`AmazonEC2FullAccess` 등)은 실습에 불필요한 권한까지 포함되어 최소권한 원칙에 맞지 않습니다.
-EC2·VPC의 생성, 조회, 태그, 연결 작업만 허용하는 직접 정책을 작성합니다.
+![IAM 사용자 상세](images/iam01-user.png)
 
-1. **IAM** → **정책** → **정책 생성** → **JSON** 탭 선택
-2. 아래 정책 입력 후 저장 (정책 이름: `dev-ec2-vpc-policy`)
+![IAM MFA 등록 확인](images/iam02-mfa.png)
 
-```json
-{
-  "Version": "2012-10-17",
-  "Statement": [
-    {
-      "Sid": "EC2Actions",
-      "Effect": "Allow",
-      "Action": [
-        "ec2:RunInstances",
-        "ec2:TerminateInstances",
-        "ec2:DescribeInstances",
-        "ec2:DescribeInstanceTypes",
-        "ec2:DescribeImages",
-        "ec2:CreateKeyPair",
-        "ec2:DeleteKeyPair",
-        "ec2:DescribeKeyPairs",
-        "ec2:CreateTags",
-        "ec2:DescribeTags"
-      ],
-      "Resource": "*"
-    },
-    {
-      "Sid": "VPCActions",
-      "Effect": "Allow",
-      "Action": [
-        "ec2:CreateVpc",
-        "ec2:DeleteVpc",
-        "ec2:DescribeVpcs",
-        "ec2:CreateSubnet",
-        "ec2:DeleteSubnet",
-        "ec2:DescribeSubnets",
-        "ec2:ModifySubnetAttribute",
-        "ec2:CreateInternetGateway",
-        "ec2:DeleteInternetGateway",
-        "ec2:AttachInternetGateway",
-        "ec2:DetachInternetGateway",
-        "ec2:DescribeInternetGateways",
-        "ec2:CreateRouteTable",
-        "ec2:DeleteRouteTable",
-        "ec2:CreateRoute",
-        "ec2:DeleteRoute",
-        "ec2:AssociateRouteTable",
-        "ec2:DisassociateRouteTable",
-        "ec2:DescribeRouteTables",
-        "ec2:CreateSecurityGroup",
-        "ec2:DeleteSecurityGroup",
-        "ec2:AuthorizeSecurityGroupIngress",
-        "ec2:RevokeSecurityGroupIngress",
-        "ec2:DescribeSecurityGroups"
-      ],
-      "Resource": "*"
-    }
-  ]
-}
-```
+### ② 최소 권한 정책 생성
 
-3. **IAM** → **사용자 그룹** → **그룹 생성** (이름: `dev-group`)
-4. 그룹에 `dev-ec2-vpc-policy` 연결 → `dev-user` 추가
+| 항목 | 설정 내용 |
+|---|---|
+| 정책 이름 | `mission-ec2-vpc-least-privilege` |
+| 정책 유형 | 고객 관리형 정책 |
+| 허용 서비스 | EC2 |
+| 리전 제한 | `ap-northeast-2` |
+| 권한 범위 | EC2 및 VPC 인프라 구성·관리 작업 |
 
-### ③ 액세스 키 발급 (CLI용)
+정책에는 EC2 인스턴스 조회 및 생성·시작·중지·종료, VPC·서브넷·인터넷 게이트웨이·라우팅 테이블·보안 그룹 구성, 키 페어 관리 등에 필요한 작업을 포함하였다.
 
-```bash
-# AWS CLI 설치 후 자격증명 설정
-aws configure
+`aws:RequestedRegion` 조건을 사용하여 서울 리전에서만 작업하도록 제한하였다. S3, RDS 등 과제와 무관한 서비스 권한은 포함하지 않았다.
 
-# 입력값
-AWS Access Key ID: <발급받은 키>
-AWS Secret Access Key: <발급받은 시크릿>
-Default region name: ap-northeast-2
-Default output format: json
-```
+![IAM 정책 요약](images/iam03-policy-summary.png)
 
-> ⚠️ 액세스 키는 `.pem`과 마찬가지로 절대 GitHub에 올리지 않습니다.
+![IAM 정책 JSON 앞부분](images/iam04-policy-json-01.png)
+
+![IAM 정책 JSON 뒷부분](images/iam05-policy-json-02.png)
+
+### ③ 사용자 권한 연결 확인
+
+`cloud-mission-user` 사용자에게 다음 정책이 연결된 것을 확인하였다.
+
+| 정책 | 연결 방식 |
+|---|---|
+| `IAMUserChangePassword` | 사용자에게 직접 연결 |
+| `mission-ec2-vpc-least-privilege` | 사용자에게 직접 연결 및 `dev-group`을 통한 연결 |
+
+![IAM 사용자 권한 확인](images/iam06-user-permissions.png.png)
+
+### ④ 사용자 그룹 확인
+
+`cloud-mission-user`가 `dev-group`에 소속되어 있으며, 해당 그룹에 `mission-ec2-vpc-least-privilege` 정책이 연결된 것을 확인하였다.
+
+![IAM 사용자 그룹 확인](images/iam07-user-group.png.png)
+
+### ⑤ IAM 설정 결과
+
+- IAM 사용자 `cloud-mission-user` 생성 완료
+- 콘솔 로그인 활성화 및 MFA 등록 완료
+- 고객 관리형 최소 권한 정책 생성 완료
+- 서울 리전(`ap-northeast-2`) 조건 적용
+- 사용자 및 그룹에 정책 연결 확인
+- `AdministratorAccess` 미부여
+- S3, RDS 등 과제와 무관한 서비스 권한 제외
 
 ### 학습한 주요 용어
 - **IAM (Identity and Access Management)**: AWS 리소스에 대한 접근 권한을 관리하는 서비스입니다.
-- **루트 계정**: AWS 계정 생성 시 만들어지는 최고 권한 계정입니다. 일상적인 작업에는 사용하지 않습니다.
 - **최소권한 원칙**: 작업에 필요한 최소한의 권한만 부여하는 보안 원칙입니다.
-- **IAM 정책**: 어떤 AWS 서비스에 어떤 행동을 허용·거부할지 JSON으로 정의한 규칙입니다.
-- **액세스 키**: CLI나 SDK에서 AWS에 인증할 때 사용하는 키 쌍입니다. 유출 시 즉시 비활성화해야 합니다.
+- **고객 관리형 정책**: AWS에서 제공하는 관리형 정책과 달리, 직접 작성하여 세밀하게 제어하는 정책입니다.
+- **IAM 사용자 그룹**: 여러 사용자에게 동일한 정책을 일괄 적용하기 위한 그룹입니다.
 
 
 <br><br>
@@ -227,9 +199,11 @@ EC2 인스턴스를 외부에서 접속 가능하게 하려면 격리된 네트�
 
 | 항목 | 값 |
 |---|---|
-| 이름 | `my-vpc` |
+| 이름 | `assignment-vpc` |
 | IPv4 CIDR | `10.0.0.0/16` |
 | 테넌시 | 기본값 |
+
+![VPC 생성 완료](images/01-vpc-created.png)
 
 ### ② 퍼블릭 서브넷 생성
 
@@ -238,34 +212,42 @@ EC2 인스턴스를 외부에서 접속 가능하게 하려면 격리된 네트�
 
 | 항목 | 값 |
 |---|---|
-| VPC | `my-vpc` |
-| 서브넷 이름 | `public-subnet` |
+| VPC | `assignment-vpc` |
+| 서브넷 이름 | `assignment-public-subnet` |
 | 가용 영역 | `ap-northeast-2a` |
 | IPv4 CIDR | `10.0.1.0/24` |
 
 3. 생성 후 서브넷 선택 → **작업** → **퍼블릭 IPv4 주소 자동 할당 활성화**
 
+![서브넷 생성 완료](images/02-subnet-created.png)
+
 ### ③ 인터넷 게이트웨이(IGW) 생성 및 연결
 
 ```
 VPC → 인터넷 게이트웨이 → 인터넷 게이트웨이 생성
-  이름: my-igw → 생성
+  이름: assignment-igw → 생성
 
-생성된 IGW 선택 → 작업 → VPC에 연결 → my-vpc 선택
+생성된 IGW 선택 → 작업 → VPC에 연결 → assignment-vpc 선택
 ```
+
+![IGW VPC 연결 완료](images/03-internet-gateway-attached.png)
 
 ### ④ 라우팅 테이블 설정
 
 1. **VPC** → **라우팅 테이블** → **라우팅 테이블 생성**
-   - 이름: `public-rt` / VPC: `my-vpc`
+   - 이름: `assignment-rt` / VPC: `assignment-vpc`
 2. 생성된 라우팅 테이블 선택 → **라우팅** 탭 → **라우팅 편집**
 3. 라우팅 추가
 
 | 대상 | 타깃 |
 |---|---|
-| `0.0.0.0/0` | `my-igw` (인터넷 게이트웨이) |
+| `0.0.0.0/0` | `assignment-igw` (인터넷 게이트웨이) |
 
-4. **서브넷 연결** 탭 → **서브넷 연결 편집** → `public-subnet` 선택
+4. **서브넷 연결** 탭 → **서브넷 연결 편집** → `assignment-public-subnet` 선택
+
+![라우팅 테이블 설정 완료](images/04-assignment-route-table.png)
+
+![퍼블릭 서브넷 연결 완료](images/05-assignment-public-subnet.png)
 
 ### 학습한 주요 용어
 - **VPC (Virtual Private Cloud)**: AWS 클라우드 안에 격리된 가상 네트워크 환경입니다. CIDR 블록으로 IP 주소 범위를 정의합니다.
@@ -279,34 +261,129 @@ VPC → 인터넷 게이트웨이 → 인터넷 게이트웨이 생성
 
 >## 6. 보안 그룹 + EC2 생성 + SSH 접속
 
-> 추후 작성 예정
+### ① EC2 인스턴스 생성
 
+- 인스턴스 이름: `assignment-ec2`
+- 리전: 서울 (`ap-northeast-2`)
+- AMI: Amazon Linux 2023
+- 인스턴스 유형: `t3.micro`
+- 스토리지: EBS 8 GiB
+- VPC: `assignment-vpc`
+- 서브넷: `assignment-public-subnet`
+
+![EC2 인스턴스 실행 완료](images/06-ec2-instance-launched.png)
+
+### ② 보안 그룹 설정
+
+| 유형 | 프로토콜 | 포트 | 소스 |
+|---|---|---:|---|
+| SSH | TCP | 22 | 내 IP (`121.135.181.44/32`) |
+| HTTP | TCP | 80 | Anywhere (`0.0.0.0/0`) |
+
+SSH 접속은 내 IP로 제한하고, 웹 서비스 접속을 위해 HTTP 80번 포트를 외부에 개방했습니다.
+
+### ③ SSH 접속
+
+Mac 터미널에서 키 파일의 권한을 설정한 후 EC2에 접속했습니다.
+
+```bash
+chmod 400 assignment-key.pem
+ssh -i assignment-key.pem ec2-user@13.125.60.206
+```
+
+접속 후 Amazon Linux 2023 로그인 화면과 `ec2-user` 프롬프트를 확인했습니다.
+
+![EC2 SSH 접속 성공](images/07-ec2-ssh-connected.png)
+
+### 학습한 주요 용어
+- **보안 그룹**: EC2 인스턴스의 인바운드/아웃바운드 트래픽을 제어하는 가상 방화벽입니다.
+- **키 페어**: EC2 인스턴스에 SSH 접속하기 위한 공개키/개인키 쌍입니다. `.pem` 파일은 외부에 절대 노출하지 않습니다.
+- **퍼블릭 IP**: 인터넷에서 EC2 인스턴스에 접근할 수 있는 IP 주소입니다. 인스턴스를 중지하면 변경됩니다.
 
 <br><br>
 
->## 7. Nginx 설치 + /health 구성 + 외부 접속 검증
+>## 7. Nginx 설치 및 외부 접속 검증
 
-> 추후 작성 예정
+### ① Nginx 설치
 
-**검증 방식: (B) `/health` 엔드포인트**
-
+```bash
+sudo dnf install nginx -y
+nginx -v
 ```
-GET http://<퍼블릭IP>/health
+
+설치된 Nginx 버전: `1.30.8`
+
+![Nginx 설치 완료](images/08-nginx-installed.%20png.png)
+
+### ② Nginx 실행 및 자동 시작 설정
+
+```bash
+sudo systemctl start nginx
+sudo systemctl status nginx
+sudo systemctl enable nginx
 ```
 
-- 응답: `200 OK` / `"OK"`
-- 접속 정보: EC2 배포 완료 후 기재 예정
+서비스 상태가 `active (running)`인지 확인하고, 서버 재시작 후에도 자동으로 실행되도록 설정했습니다.
+
+![Nginx 실행 중](images/09-nginx-running.png)
+
+### ③ 로컬 접속 확인
+
+```bash
+curl http://localhost
+```
+
+Nginx 기본 환영 페이지 HTML 응답을 확인했습니다.
+
+![로컬 HTTP 응답 확인](images/10-nginx-http-200.png)
+
+### ④ 외부 접속 확인
+
+브라우저에서 다음 주소로 접속했습니다.
+
+```text
+http://13.125.60.206
+```
+
+Nginx Welcome 페이지가 표시되어 외부 HTTP 접속이 정상적으로 이루어지는 것을 확인했습니다.
+
+![외부 접속 검증 완료](images/11-nginx-external-test.png)
+
+### 학습한 주요 용어
+- **Nginx**: 고성능 웹 서버 소프트웨어입니다. 정적 파일 서빙 및 리버스 프록시로 주로 사용됩니다.
+- **systemctl**: Linux 서비스를 시작·중지·활성화하는 명령어입니다. `enable`은 부팅 시 자동 시작을 의미합니다.
 
 
 <br><br>
 
 >## 8. 트러블슈팅 기록 + 다이어그램 작성
 
-> 추후 작성 예정
+트러블슈팅 보고서: [docs/troubleshooting.md](docs/troubleshooting.md)
+
+| 케이스 | 제목 | 원인 |
+|---|---|---|
+| TS-001 | 서울 리전 설정 오류 | AWS 콘솔 리전 표시 설정에서 서울 리전 미추가 |
+| TS-002 | SSH 접속 거부 — 키 파일 권한 오류 | `.pem` 파일 권한이 `0644`로 너무 열려 있어 SSH가 키 로드 거부 |
+
+![아키텍처 다이어그램](docs/architecture.png)
 
 
 <br><br>
 
 >## 9. 리소스 정리 + 체크리스트 + 최종 push
 
-> 추후 작성 예정
+> ⚠️ 현재 실습 진행 중 — 리소스 정리는 실습 완료 후 수행합니다.
+
+리소스 정리 체크리스트: [docs/cleanup-checklist.md](docs/cleanup-checklist.md)
+
+실습 종료 후 아래 순서로 리소스를 삭제합니다.
+
+| 순서 | 리소스 | 비고 |
+|:---:|---|---|
+| 1 | EC2 인스턴스 (`assignment-ec2`) | 상태 `terminated` 확인 |
+| 2 | EBS 볼륨 | `available` 상태 볼륨 없음 확인 |
+| 3 | Internet Gateway (`assignment-igw`) | VPC 분리 후 삭제 |
+| 4 | Subnet / Route Table / Security Group | 각각 삭제 |
+| 5 | VPC (`assignment-vpc`) | 최종 삭제 |
+| 6 | 키페어 (`assignment-key`) | 로컬 `.pem` 파일도 함께 삭제 |
+| 7 | Billing Dashboard 확인 | 과금 항목 없음 확인 |
