@@ -337,17 +337,30 @@ Nginx 기본 환영 페이지 HTML 응답을 확인했습니다.
 
 ![로컬 HTTP 응답 확인](images/10-nginx-http-200.png)
 
-### ④ 외부 접속 확인
+### ④ 외부 접속 확인 — 인바운드 통신 (검증 방식 A)
 
-브라우저에서 다음 주소로 접속했습니다.
+**검증 방식: (A) 브라우저에서 `http://<퍼블릭IP>` 접속**
 
-```text
-http://13.125.60.206
-```
-
-Nginx Welcome 페이지가 표시되어 외부 HTTP 접속이 정상적으로 이루어지는 것을 확인했습니다.
+| 항목 | 내용 |
+|---|---|
+| EC2 공인 IP | `13.125.60.206` |
+| 접속 주소 | `http://13.125.60.206` |
+| 확인 결과 | 브라우저에서 Nginx 기본 환영 페이지(Welcome to nginx!) 정상 표시 |
+| 확인 의미 | 외부 인터넷에서 EC2의 HTTP 서비스(TCP 80)에 접근 가능함을 확인 |
 
 ![외부 접속 검증 완료](images/11-nginx-external-test.png)
+
+### ⑤ 아웃바운드 통신 확인
+
+Public Subnet에 배치한 EC2 인스턴스의 외부 인터넷 아웃바운드 통신을 확인하였다.
+
+| 항목 | 내용 |
+|---|---|
+| 확인 명령어 | `curl -I https://example.com` |
+| 확인 목적 | EC2에서 외부 인터넷으로 HTTPS 통신이 가능한지 검증 |
+| 확인 결과 | 해당 명령어의 실행 결과를 별도로 확보하지 못함 |
+
+> ⚠️ 외부 브라우저에서 Nginx 페이지에 접속한 것은 인바운드 통신 확인이며, 아웃바운드 통신 성공의 증거로 대체할 수 없다. Nginx 패키지 설치(`sudo dnf install nginx -y`) 과정에서 EC2가 외부 dnf 저장소에 접근한 것이 아웃바운드 통신의 간접 증거이나, `curl -I https://example.com` 실행 결과 스크린샷은 별도로 확보하지 못하였다.
 
 ### 학습한 주요 용어
 - **Nginx**: 고성능 웹 서버 소프트웨어입니다. 정적 파일 서빙 및 리버스 프록시로 주로 사용됩니다.
@@ -370,20 +383,104 @@ Nginx Welcome 페이지가 표시되어 외부 HTTP 접속이 정상적으로 �
 
 <br><br>
 
->## 9. 리소스 정리 + 체크리스트 + 최종 push
+>## 9. 리소스 정리 및 과금 방지 (Cleanup)
 
-> ⚠️ 현재 실습 진행 중 — 리소스 정리는 실습 완료 후 수행합니다.
+실습 종료 후 과금이 발생하지 않도록 이번 과제에서 생성한 AWS 리소스를 확인하고 종료 또는 삭제하였다.
 
 리소스 정리 체크리스트: [docs/cleanup-checklist.md](docs/cleanup-checklist.md)
 
-실습 종료 후 아래 순서로 리소스를 삭제합니다.
+### ① 리소스 정리 결과
 
-| 순서 | 리소스 | 비고 |
-|:---:|---|---|
-| 1 | EC2 인스턴스 (`assignment-ec2`) | 상태 `terminated` 확인 |
-| 2 | EBS 볼륨 | `available` 상태 볼륨 없음 확인 |
-| 3 | Internet Gateway (`assignment-igw`) | VPC 분리 후 삭제 |
-| 4 | Subnet / Route Table / Security Group | 각각 삭제 |
-| 5 | VPC (`assignment-vpc`) | 최종 삭제 |
-| 6 | 키페어 (`assignment-key`) | 로컬 `.pem` 파일도 함께 삭제 |
-| 7 | Billing Dashboard 확인 | 과금 항목 없음 확인 |
+| 항목 | 리소스명 / 내용 | 최종 상태 |
+|---|---|---|
+| EC2 인스턴스 | `assignment-ec2` (`t3.micro`) | 종료됨 (terminated) |
+| EBS 볼륨 | 8 GiB | 삭제 완료 |
+| Elastic IP | 미할당 | 해당 없음 (N/A) |
+| Internet Gateway | `assignment-igw` | 삭제 완료 |
+| 서브넷 | `assignment-public-subnet` | 삭제 완료 |
+| 라우팅 테이블 | `assignment-rt` | 삭제 완료 |
+| 보안 그룹 | `launch-wizard-1` | 삭제 완료 |
+| VPC | `assignment-vpc` | 삭제 완료 |
+| 키 페어 | `assignment-key` | 삭제 완료 |
+
+**EC2 인스턴스 종료 확인**
+
+![EC2 종료됨](images/cln01-ec2-terminated.png)
+
+**EBS 볼륨 삭제 확인**
+
+![EBS 볼륨 삭제](images/cln09-ebs-volume-deleted.png)
+
+**Elastic IP 미할당 확인**
+
+![Elastic IP 없음](images/cln10-elastic-ip-none.png)
+
+**Internet Gateway 분리 및 삭제**
+
+![IGW 삭제](images/cln02-igw-detached.png)
+
+**서브넷 삭제**
+
+![서브넷 삭제](images/cln03-subnet-deleted.png)
+
+**라우팅 테이블 삭제**
+
+![라우팅 테이블 삭제](images/cln04-route-table-deleted.png)
+
+**보안 그룹 삭제**
+
+![보안 그룹 삭제](images/cln05-security-group-deleted.png)
+
+**VPC 삭제**
+
+![VPC 삭제](images/cln06-vpc-deleted.png)
+
+**키 페어 삭제**
+
+![키 페어 삭제](images/cln07-key-pair-deleted.png)
+
+### ② 정리 확인 사항
+
+- EC2 인스턴스 `assignment-ec2`가 종료(terminated)된 것을 확인하였다.
+- EBS 볼륨 목록에서 해당 리전의 볼륨이 남아 있지 않은 것을 확인하였다.
+- Internet Gateway를 VPC에서 분리한 후 삭제하였다.
+- 과제에서 생성한 서브넷과 사용자 지정 라우팅 테이블을 삭제하였다.
+- 과제용 보안 그룹을 삭제하였다.
+- `assignment-vpc` 삭제를 확인하였다.
+- SSH 접속에 사용한 AWS 키 페어 `assignment-key`를 삭제하였다.
+- AWS 계정, Organizations, IAM 로그인 사용자 및 MFA 설정은 유지하였다.
+
+### ③ 청구서 및 비용 확인
+
+AWS Billing의 2026년 12월 예상 청구서를 확인하였다.
+
+- 예상 총계: USD 0.00
+- 서울 리전의 EC2 및 EBS 사용 내역이 표시되었으며, AWS Free Tier 크레딧 항목도 확인하였다.
+- 청구 데이터는 갱신 시점에 따라 변경될 수 있으므로, 리소스 정리 후에도 Billing을 다시 확인할 필요가 있다.
+
+![청구서 USD 0.00 확인](images/cln08-billing-estimated-zero.png)
+
+※ 청구서의 예상 총계 USD 0.00은 확인 당시 표시된 값이며, 모든 리소스의 삭제와 향후 추가 과금이 없음을 단독으로 증명하는 것은 아니다.
+
+### ④ 최종 GitHub 반영
+
+모든 문서와 증빙 자료를 확인한 뒤 최종 변경 사항을 GitHub에 반영합니다.
+
+```bash
+git status
+git add README.md docs/ images/
+git commit -m "docs: finalize cloud infrastructure mission"
+git push
+```
+
+### ⑤ 최종 확인
+
+과제용 주요 인프라 리소스의 종료 및 삭제를 진행하였다. Elastic IP는 목록 확인 후 삭제 대상이 없음을 확인하였다. 과제에서 사용하지 않은 AWS 계정 및 기본 리소스는 삭제하지 않았다.
+
+- [x] EC2 인스턴스 `terminated` 상태 확인
+- [x] EBS 볼륨 삭제 완료
+- [x] Elastic IP 미할당 확인 (N/A)
+- [x] Internet Gateway, Subnet, Route Table, Security Group, VPC 삭제 확인
+- [x] 키 페어 삭제 완료
+- [x] Billing Dashboard USD 0.00 확인
+- [ ] GitHub 최종 push 완료
