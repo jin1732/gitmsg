@@ -32,7 +32,7 @@
 ### ② AWS Organizations 설정
 - [https://console.aws.amazon.com/organizations/]접속 
 - 조직(Organization) 및 Management Account 확인
-- 프조직에 연결된 계정 확인 <br>
+- 조직에 연결된 계정 확인 <br>
   _ 계정 이름: NextBigThing-Team Management Account<br>
   _ 계정 ID: 584310482982
 - 프로젝트용 계정 확인<br>
@@ -136,16 +136,16 @@ credentials
 
 >## 4. IAM 사용자 및 최소 권한 설정
 
-과제 요구사항에 따라 IAM 사용자를 생성하고 EC2/VPC 구성에 필요한 작업 중심으로 권한을 제한하였다. `AdministratorAccess`는 부여하지 않았으며, 서울 리전(`ap-northeast-2`)에서 작업하도록 정책에 리전 조건을 설정하였다.
+과제 요구사항에 따라 IAM 사용자를 생성하고 EC2/VPC 구성에 필요한 작업 중심으로 권한을 제한하였다. AdministratorAccess는 부여하지 않았으며, 서울 리전(ap-northeast-2)에서 작업하도록 정책에 리전 조건을 설정하였다.
 
 ### ① IAM 사용자 생성
 
 | 항목 | 설정 내용 |
 |---|---|
-| IAM 사용자 | `cloud-mission-user` |
+| IAM 사용자 | cloud-mission-user |
 | 콘솔 액세스 | 활성화 |
 | MFA | 가상 MFA 디바이스 등록 |
-| 사용자 그룹 | `dev-group` |
+| 사용자 그룹 | dev-group |
 
 사용자 로그인 시 MFA 인증을 사용하도록 설정하였다.
 
@@ -157,15 +157,15 @@ credentials
 
 | 항목 | 설정 내용 |
 |---|---|
-| 정책 이름 | `mission-ec2-vpc-least-privilege` |
+| 정책 이름 | mission-ec2-vpc-least-privilege |
 | 정책 유형 | 고객 관리형 정책 |
 | 허용 서비스 | EC2 |
-| 리전 제한 | `ap-northeast-2` |
+| 리전 제한 | ap-northeast-2 |
 | 권한 범위 | EC2 및 VPC 인프라 구성·관리 작업 |
 
 정책에는 EC2 인스턴스 조회 및 생성·시작·중지·종료, VPC·서브넷·인터넷 게이트웨이·라우팅 테이블·보안 그룹 구성, 키 페어 관리 등에 필요한 작업을 포함하였다.
 
-`aws:RequestedRegion` 조건을 사용하여 서울 리전에서만 작업하도록 제한하였다. S3, RDS 등 과제와 무관한 서비스 권한은 포함하지 않았다.
+aws:RequestedRegion 조건을 사용하여 서울 리전에서만 작업하도록 제한하였다. S3, RDS 등 과제와 무관한 서비스 권한은 포함하지 않았다.
 
 ![IAM 정책 요약](images/iam03-policy-summary.png)
 
@@ -175,36 +175,37 @@ credentials
 
 ### ③ 사용자 권한 연결 확인
 
-`cloud-mission-user` 사용자에게 다음 정책이 연결된 것을 확인하였다.
+cloud-mission-user 사용자에게 다음 정책이 연결된 것을 확인하였다.
 
 | 정책 | 연결 방식 |
 |---|---|
-| `IAMUserChangePassword` | 사용자에게 직접 연결 |
-| `mission-ec2-vpc-least-privilege` | 사용자에게 직접 연결 및 `dev-group`을 통한 연결 |
+| IAMUserChangePassword | 사용자에게 직접 연결 |
+| mission-ec2-vpc-least-privilege | 사용자에게 직접 연결 및 dev-group을 통한 연결 |
 
 ![IAM 사용자 권한 확인](images/iam06-user-permissions.png.png)
 
 ### ④ 사용자 그룹 확인
 
-`cloud-mission-user`가 `dev-group`에 소속되어 있으며, 해당 그룹에 `mission-ec2-vpc-least-privilege` 정책이 연결된 것을 확인하였다.
+cloud-mission-user가 dev-group에 소속되어 있으며, 해당 그룹에 mission-ec2-vpc-least-privilege 정책이 연결된 것을 확인하였다.
 
 ![IAM 사용자 그룹 확인](images/iam07-user-group.png.png)
 
 ### ⑤ IAM 설정 결과
 
-- IAM 사용자 `cloud-mission-user` 생성 완료
+- IAM 사용자 cloud-mission-user 생성 완료
 - 콘솔 로그인 활성화 및 MFA 등록 완료
 - 고객 관리형 최소 권한 정책 생성 완료
-- 서울 리전(`ap-northeast-2`) 조건 적용
+- 서울 리전(ap-northeast-2) 조건 적용
 - 사용자 및 그룹에 정책 연결 확인
-- `AdministratorAccess` 미부여
-- S3, RDS 등 과제와 무관한 서비스 권한 제외
+- AdministratorAccess 미부여
+- S3(Simple Storage Service), RD(Relational Database Service) 등 과제와 무관한 서비스 권한 제외
 
 ### 학습한 주요 용어
 - **IAM (Identity and Access Management)**: AWS 리소스에 대한 접근 권한을 관리하는 서비스입니다.
 - **최소권한 원칙**: 작업에 필요한 최소한의 권한만 부여하는 보안 원칙입니다.
 - **고객 관리형 정책**: AWS에서 제공하는 관리형 정책과 달리, 직접 작성하여 세밀하게 제어하는 정책입니다.
 - **IAM 사용자 그룹**: 여러 사용자에게 동일한 정책을 일괄 적용하기 위한 그룹입니다.
+- **EC2**(Elastic Compute Cloud): AWS에서 가상 서버를 생성하고 관리하는 서비스
 
 
 <br><br>
@@ -220,8 +221,8 @@ EC2 인스턴스를 외부에서 접속 가능하게 하려면 격리된 네트�
 
 | 항목 | 값 |
 |---|---|
-| 이름 | `assignment-vpc` |
-| IPv4 CIDR | `10.0.0.0/16` |
+| 이름 | assignment-vpc |
+| IPv4 CIDR | 10.0.0.0/16 |
 | 테넌시 | 기본값 |
 
 ![VPC 생성 완료](images/01-vpc-created.png)
@@ -233,10 +234,10 @@ EC2 인스턴스를 외부에서 접속 가능하게 하려면 격리된 네트�
 
 | 항목 | 값 |
 |---|---|
-| VPC | `assignment-vpc` |
-| 서브넷 이름 | `assignment-public-subnet` |
-| 가용 영역 | `ap-northeast-2a` |
-| IPv4 CIDR | `10.0.1.0/24` |
+| VPC | assignment-vpc |
+| 서브넷 이름 | assignment-public-subnet |
+| 가용 영역 | ap-northeast-2a |
+| IPv4 CIDR | 10.0.1.0/24 |
 
 3. 생성 후 서브넷 선택 → **작업** → **퍼블릭 IPv4 주소 자동 할당 활성화**
 
@@ -256,15 +257,15 @@ VPC → 인터넷 게이트웨이 → 인터넷 게이트웨이 생성
 ### ④ 라우팅 테이블 설정
 
 1. **VPC** → **라우팅 테이블** → **라우팅 테이블 생성**
-   - 이름: `assignment-rt` / VPC: `assignment-vpc`
+   - 이름: assignment-rt / VPC: assignment-vpc
 2. 생성된 라우팅 테이블 선택 → **라우팅** 탭 → **라우팅 편집**
 3. 라우팅 추가
 
 | 대상 | 타깃 |
 |---|---|
-| `0.0.0.0/0` | `assignment-igw` (인터넷 게이트웨이) |
+| 0.0.0.0/0 | assignment-igw (인터넷 게이트웨이) |
 
-4. **서브넷 연결** 탭 → **서브넷 연결 편집** → `assignment-public-subnet` 선택
+4. **서브넷 연결** 탭 → **서브넷 연결 편집** → assignment-public-subnet 선택
 
 ![라우팅 테이블 설정 완료](images/04-assignment-route-table.png)
 
@@ -274,8 +275,8 @@ VPC → 인터넷 게이트웨이 → 인터넷 게이트웨이 생성
 - **VPC (Virtual Private Cloud)**: AWS 클라우드 안에 격리된 가상 네트워크 환경입니다. CIDR 블록으로 IP 주소 범위를 정의합니다.
 - **서브넷**: VPC를 더 작은 IP 범위로 나눈 단위입니다. 퍼블릭/프라이빗으로 구분해 접근을 제어합니다.
 - **IGW (Internet Gateway)**: VPC와 인터넷 사이의 연결 통로입니다. 없으면 외부 통신이 불가능합니다.
-- **라우팅 테이블**: 네트워크 트래픽이 어디로 향할지 규칙을 정의하는 테이블입니다. `0.0.0.0/0`을 IGW로 향하게 설정해 인터넷을 개통합니다.
-- **CIDR**: IP 주소 범위를 표기하는 방식입니다. `/16`은 65,536개, `/24`는 256개의 IP를 의미합니다.
+- **라우팅 테이블**: 네트워크 트래픽이 어디로 향할지 규칙을 정의하는 테이블입니다. 0.0.0.0/0을 IGW로 향하게 설정해 인터넷을 개통합니다.
+- **CIDR**: IP 주소 범위를 표기하는 방식입니다. /16은 65,536개, /24는 256개의 IP를 의미합니다.
 
 
 <br><br>
@@ -284,13 +285,13 @@ VPC → 인터넷 게이트웨이 → 인터넷 게이트웨이 생성
 
 ### ① EC2 인스턴스 생성
 
-- 인스턴스 이름: `assignment-ec2`
-- 리전: 서울 (`ap-northeast-2`)
+- 인스턴스 이름: assignment-ec2
+- 리전: 서울 (ap-northeast-2)
 - AMI: Amazon Linux 2023
-- 인스턴스 유형: `t3.micro`
+- 인스턴스 유형: t3.micro
 - 스토리지: EBS 8 GiB
-- VPC: `assignment-vpc`
-- 서브넷: `assignment-public-subnet`
+- VPC: assignment-vpc
+- 서브넷: assignment-public-subnet
 
 ![EC2 인스턴스 실행 완료](images/06-ec2-instance-launched.png)
 
@@ -298,8 +299,8 @@ VPC → 인터넷 게이트웨이 → 인터넷 게이트웨이 생성
 
 | 유형 | 프로토콜 | 포트 | 소스 |
 |---|---|---:|---|
-| SSH | TCP | 22 | 내 IP (`121.135.181.44/32`) |
-| HTTP | TCP | 80 | Anywhere (`0.0.0.0/0`) |
+| SSH | TCP | 22 | 내 IP (121.135.181.44/32) |
+| HTTP | TCP | 80 | Anywhere (0.0.0.0/0) |
 
 SSH 접속은 내 IP로 제한하고, 웹 서비스 접속을 위해 HTTP 80번 포트를 외부에 개방했습니다.
 
@@ -312,13 +313,13 @@ chmod 400 assignment-key.pem
 ssh -i assignment-key.pem ec2-user@13.125.60.206
 ```
 
-접속 후 Amazon Linux 2023 로그인 화면과 `ec2-user` 프롬프트를 확인했습니다.
+접속 후 Amazon Linux 2023 로그인 화면과 ec2-user 프롬프트를 확인했습니다.
 
 ![EC2 SSH 접속 성공](images/07-ec2-ssh-connected.png)
 
 ### 학습한 주요 용어
 - **보안 그룹**: EC2 인스턴스의 인바운드/아웃바운드 트래픽을 제어하는 가상 방화벽입니다.
-- **키 페어**: EC2 인스턴스에 SSH 접속하기 위한 공개키/개인키 쌍입니다. `.pem` 파일은 외부에 절대 노출하지 않습니다.
+- **키 페어**: EC2 인스턴스에 SSH 접속하기 위한 공개키/개인키 쌍입니다. .pem 파일은 외부에 절대 노출하지 않습니다.
 - **퍼블릭 IP**: 인터넷에서 EC2 인스턴스에 접근할 수 있는 IP 주소입니다. 인스턴스를 중지하면 변경됩니다.
 
 <br><br>
@@ -332,7 +333,7 @@ sudo dnf install nginx -y
 nginx -v
 ```
 
-설치된 Nginx 버전: `1.30.8`
+설치된 Nginx 버전: 1.30.8
 
 ![Nginx 설치 완료](images/08-nginx-installed.%20png.png)
 
@@ -344,7 +345,7 @@ sudo systemctl status nginx
 sudo systemctl enable nginx
 ```
 
-서비스 상태가 `active (running)`인지 확인하고, 서버 재시작 후에도 자동으로 실행되도록 설정했습니다.
+서비스 상태가 active (running)인지 확인하고, 서버 재시작 후에도 자동으로 실행되도록 설정했습니다.
 
 ![Nginx 실행 중](images/09-nginx-running.png)
 
@@ -360,12 +361,12 @@ Nginx 기본 환영 페이지 HTML 응답을 확인했습니다.
 
 ### ④ 외부 접속 확인 — 인바운드 통신 (검증 방식 A)
 
-**검증 방식: (A) 브라우저에서 `http://<퍼블릭IP>` 접속**
+**검증 방식: (A) 브라우저에서 http://<퍼블릭IP> 접속**
 
 | 항목 | 내용 |
 |---|---|
-| EC2 공인 IP | `13.125.60.206` |
-| 접속 주소 | `http://13.125.60.206` |
+| EC2 공인 IP | 13.125.60.206 |
+| 접속 주소 | http://13.125.60.206 |
 | 확인 결과 | 브라우저에서 Nginx 기본 환영 페이지(Welcome to nginx!) 정상 표시 |
 | 확인 의미 | 외부 인터넷에서 EC2의 HTTP 서비스(TCP 80)에 접근 가능함을 확인 |
 
@@ -377,18 +378,18 @@ Public Subnet에 배치한 EC2 인스턴스의 외부 인터넷 아웃바운드 
 
 | 항목 | 내용 |
 |---|---|
-| 확인 명령어 | `curl -I https://example.com` |
+| 확인 명령어 | curl -I https://example.com |
 | 확인 목적 | EC2에서 외부 인터넷으로 HTTPS 통신이 가능한지 검증 |
 | 확인 결과 | 해당 명령어의 실행 결과를 별도로 확보하지 못함 |
 
-> ⚠️ 외부 브라우저에서 Nginx 페이지에 접속한 것은 인바운드 통신 확인이며, 아웃바운드 통신 성공의 증거로 대체할 수 없다. Nginx 패키지 설치(`sudo dnf install nginx -y`) 과정에서 EC2가 외부 dnf 저장소에 접근한 것이 아웃바운드 통신의 간접 증거이나, `curl -I https://example.com` 실행 결과 스크린샷은 별도로 확보하지 못하였다.
+> ⚠️ 외부 브라우저에서 Nginx 페이지에 접속한 것은 인바운드 통신 확인이며, 아웃바운드 통신 성공의 증거로 대체할 수 없다. Nginx 패키지 설치(sudo dnf install nginx -y) 과정에서 EC2가 외부 dnf 저장소에 접근한 것이 아웃바운드 통신의 간접 증거이나, curl -I https://example.com 실행 결과 스크린샷은 별도로 확보하지 못하였다.
 
 ### 학습한 주요 용어
 - **sudo**: '관리자 권한'으로 실행하겠다는 뜻입니다. 프로그램 설치처럼 시스템을 변경하는 작업에 꼭 필요합니다.
 - **dnf**: 프로그램을 설치, 업데이트, 삭제하는 '패키지 매니저' 도구입니다.
 - **-y**: 설치 과정에서 나오는 확인 질문에 모두 자동으로 'Yes'라고 답해서 설치를 중단 없이 완료하게 해줍니다.
 - **Nginx**: 고성능 웹 서버 소프트웨어입니다. 정적 파일 서빙 및 리버스 프록시로 주로 사용됩니다.
-- **systemctl**: Linux 서비스를 시작·중지·활성화하는 명령어입니다. `enable`은 부팅 시 자동 시작을 의미합니다.
+- **systemctl**: Linux 서비스를 시작·중지·활성화하는 명령어입니다. enable은 부팅 시 자동 시작을 의미합니다.
 
 
 <br><br>
@@ -400,7 +401,7 @@ Public Subnet에 배치한 EC2 인스턴스의 외부 인터넷 아웃바운드 
 | 케이스 | 제목 | 원인 |
 |---|---|---|
 | TS-001 | 서울 리전 설정 오류 | AWS 콘솔 리전 표시 설정에서 서울 리전 미추가 |
-| TS-002 | SSH 접속 거부 — 키 파일 권한 오류 | `.pem` 파일 권한이 `0644`로 너무 열려 있어 SSH가 키 로드 거부 |
+| TS-002 | SSH 접속 거부 — 키 파일 권한 오류 | .pem 파일 권한이 0644로 너무 열려 있어 SSH가 키 로드 거부 |
 
 ![아키텍처 다이어그램](docs/architecture.png)
 
@@ -417,15 +418,15 @@ Public Subnet에 배치한 EC2 인스턴스의 외부 인터넷 아웃바운드 
 
 | 항목 | 리소스명 / 내용 | 최종 상태 |
 |---|---|---|
-| EC2 인스턴스 | `assignment-ec2` (`t3.micro`) | 종료됨 (terminated) |
+| EC2 인스턴스 | assignment-ec2 (t3.micro) | 종료됨 (terminated) |
 | EBS 볼륨 | 8 GiB | 삭제 완료 |
 | Elastic IP | 미할당 | 해당 없음 (N/A) |
-| Internet Gateway | `assignment-igw` | 삭제 완료 |
-| 서브넷 | `assignment-public-subnet` | 삭제 완료 |
-| 라우팅 테이블 | `assignment-rt` | 삭제 완료 |
-| 보안 그룹 | `launch-wizard-1` | 삭제 완료 |
-| VPC | `assignment-vpc` | 삭제 완료 |
-| 키 페어 | `assignment-key` | 삭제 완료 |
+| Internet Gateway | assignment-igw | 삭제 완료 |
+| 서브넷 | assignment-public-subnet | 삭제 완료 |
+| 라우팅 테이블 | assignment-rt | 삭제 완료 |
+| 보안 그룹 | launch-wizard-1 | 삭제 완료 |
+| VPC | assignment-vpc | 삭제 완료 |
+| 키 페어 | assignment-key | 삭제 완료 |
 
 **EC2 인스턴스 종료 확인**
 
@@ -465,13 +466,13 @@ Public Subnet에 배치한 EC2 인스턴스의 외부 인터넷 아웃바운드 
 
 ### ② 정리 확인 사항
 
-- EC2 인스턴스 `assignment-ec2`가 종료(terminated)된 것을 확인하였다.
+- EC2 인스턴스 assignment-ec2가 종료(terminated)된 것을 확인하였다.
 - EBS 볼륨 목록에서 해당 리전의 볼륨이 남아 있지 않은 것을 확인하였다.
 - Internet Gateway를 VPC에서 분리한 후 삭제하였다.
 - 과제에서 생성한 서브넷과 사용자 지정 라우팅 테이블을 삭제하였다.
 - 과제용 보안 그룹을 삭제하였다.
-- `assignment-vpc` 삭제를 확인하였다.
-- SSH 접속에 사용한 AWS 키 페어 `assignment-key`를 삭제하였다.
+- assignment-vpc 삭제를 확인하였다.
+- SSH 접속에 사용한 AWS 키 페어 assignment-key를 삭제하였다.
 - AWS 계정, Organizations, IAM 로그인 사용자 및 MFA 설정은 유지하였다.
 
 ### ③ 청구서 및 비용 확인
