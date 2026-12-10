@@ -218,8 +218,8 @@ EC2 인스턴스를 외부에서 접속 가능하게 하려면 격리된 네트�
 
 ### ① VPC 생성
 
-1. AWS 콘솔 → **VPC** → **VPC 생성**
-2. 설정값 입력
+- AWS 콘솔 → **VPC** → **VPC 생성**
+- 설정값 입력
 
 | 항목 | 값 |
 |---|---|
@@ -229,11 +229,8 @@ EC2 인스턴스를 외부에서 접속 가능하게 하려면 격리된 네트�
 
 ![VPC 생성 완료](images/01-vpc-created.png)
 
-### ② 서브넷 생성
-
-VPC 내부에 EC2를 배치하고 외부 인터넷 접속을 지원하기 위해 퍼블릭 서브넷을 생성하였다.
-
-**퍼블릭 서브넷 (인터넷 통신 가능)**
+### ② 퍼블릭 서브넷 (인터넷 통신 가능)
+- VPC 내부에 EC2를 배치하고 외부 인터넷 접속을 지원하기 위해 퍼블릭 서브넷을 생성하였다.
 - VPC: assignment-vpc
 - 서브넷 이름: assignment-public-subnet
 - 가용 영역: ap-northeast-2a
@@ -244,13 +241,8 @@ VPC 내부에 EC2를 배치하고 외부 인터넷 접속을 지원하기 위해
 ![서브넷 생성 완료](images/02-subnet-created.png)
 
 ### ③ 인터넷 게이트웨이(IGW) 생성 및 연결
-
-```
-VPC → 인터넷 게이트웨이 → 인터넷 게이트웨이 생성
-  이름: assignment-igw → 생성
-
-생성된 IGW 선택 → 작업 → VPC에 연결 → assignment-vpc 선택
-```
+- VPC → 인터넷 게이트웨이 → 인터넷 게이트웨이 생성 (이름: assignment-igw → 생성)
+- 생성된 IGW 선택 → 작업 → VPC에 연결 → assignment-vpc 선택
 
 ![IGW VPC 연결 완료](images/03-internet-gateway-attached.png)
 
