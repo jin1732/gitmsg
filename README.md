@@ -198,7 +198,7 @@ cloud-mission-user가 dev-group에 소속되어 있으며, 해당 그룹에 miss
 - 서울 리전(ap-northeast-2) 조건 적용
 - 사용자 및 그룹에 정책 연결 확인
 - AdministratorAccess 미부여
-- S3(Simple Storage Service), RD(Relational Database Service) 등 과제와 무관한 서비스 권한 제외
+- S3(Simple Storage Service), RDS(Relational Database Service) 등 과제와 무관한 서비스 권한 제외
 
 ### 학습한 주요 용어
 - **IAM (Identity and Access Management)**: AWS 리소스에 대한 접근 권한을 관리하는 서비스입니다.
@@ -206,6 +206,7 @@ cloud-mission-user가 dev-group에 소속되어 있으며, 해당 그룹에 miss
 - **고객 관리형 정책**: AWS에서 제공하는 관리형 정책과 달리, 직접 작성하여 세밀하게 제어하는 정책입니다.
 - **IAM 사용자 그룹**: 여러 사용자에게 동일한 정책을 일괄 적용하기 위한 그룹입니다.
 - **EC2**(Elastic Compute Cloud): AWS에서 가상 서버를 생성하고 관리하는 서비스
+- **AdministratorAccess** = 관리자 전체 접근 권한
 
 
 <br><br>
@@ -213,6 +214,7 @@ cloud-mission-user가 dev-group에 소속되어 있으며, 해당 그룹에 miss
 >## 5. VPC / Subnet / IGW / Route Table 구성
 
 EC2 인스턴스를 외부에서 접속 가능하게 하려면 격리된 네트워크 환경을 직접 설계해야 합니다. VPC로 프라이빗 네트워크를 만들고, 인터넷 게이트웨이와 라우팅 테이블로 외부 통신 경로를 개통합니다.
+**땅(VPC) → 구획(Subnet) → 도로 연결(IGW, Route Table) → 경비실 규칙(SG) → 건물(EC2) → 입주(Nginx) → 방문 확인 → 철거(정리)**
 
 ### ① VPC 생성
 
