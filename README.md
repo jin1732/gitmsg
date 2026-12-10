@@ -241,8 +241,10 @@ EC2 인스턴스를 외부에서 접속 가능하게 하려면 격리된 네트�
 ![서브넷 생성 완료](images/02-subnet-created.png)
 
 ### ③ 인터넷 게이트웨이(IGW) 생성 및 연결
-- VPC → 인터넷 게이트웨이 → 인터넷 게이트웨이 생성 (이름: assignment-igw → 생성)
-- 생성된 IGW 선택 → 작업 → VPC에 연결 → assignment-vpc 선택
+- VPC → 인터넷 게이트웨이 → Internet Gateway 생성: assignment-igw
+- 생성된 IGW 선택 → 작업 → 생성된 Internet Gateway를 assignment-vpc에 연결
+- 연결 상태 Attached 확인
+- 연결된 VPC ID 확인: vpc-0b46e0b14f21152a6
 
 ![IGW VPC 연결 완료](images/03-internet-gateway-attached.png)
 
