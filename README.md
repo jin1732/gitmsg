@@ -25,18 +25,18 @@
 - 이메일 주소를 사용하여 AWS 계정 가입 진행
 - 루트 사용자(Root user) 계정 생성 및 로그인
 - AWS Management Console 접속 확인
-- Management Account 생성 확인
-  _ 계정 이름: NextBigThing-Team Management Account
+- Management Account 생성 확인<br>
+  _ 계정 이름: NextBigThing-Team Management Account<br>
   _ 계정 ID: 584310482982
 
 ### ② AWS Organizations 설정
 - [https://console.aws.amazon.com/organizations/]접속 
 - 조직(Organization) 및 Management Account 확인
-- 프조직에 연결된 계정 확인
-  _ 계정 이름: NextBigThing-Team Management Account
+- 프조직에 연결된 계정 확인 <br>
+  _ 계정 이름: NextBigThing-Team Management Account<br>
   _ 계정 ID: 584310482982
-- 프로젝트용 계정 확인
-  _ 계정 이름: Next Big Thing
+- 프로젝트용 계정 확인<br>
+  _ 계정 이름: Next Big Thing<br>
   _ 계정 ID: 793820266164
 - Organizations의 Advanced features 활성화 완료
 
@@ -45,9 +45,9 @@
 - 왼쪽 메뉴에서 프로젝트(Projects) 선택
 - 프로젝트 목록에서 Next Big Thing 확인
 - AWS Console – 클라우드 인프라 생성 및 관리 버튼 클릭
-- AWS Management Console 접속 확인
-  _ 계정 이름: Next Big Thing
-  _ 계정 ID: 793820266164
+- AWS Management Console 접속 확인<br>
+  _ 계정 이름: Next Big Thing<br>
+  _ 계정 ID: 793820266164<br>
   _ 접근 역할: AccountFullAccessRole
 
 ### ③ 서울 리전 설정
