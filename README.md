@@ -22,18 +22,37 @@
 
 ### ① AWS 계정 생성
 - [https://signin.aws.amazon.com/signup?request_type=register]접속 
-- 이메일을 사용하여 AWS 계정 생성
-- 루트 사용자 계정으로 로그인
-- 계정 생성 및 기본 정보 설정 완료
+- 이메일 주소를 사용하여 AWS 계정 가입 진행
+- 루트 사용자(Root user) 계정 생성 및 로그인
+- AWS Management Console 접속 확인
+- Management Account 생성 확인
+  _ 계정 이름: NextBigThing-Team Management Account
+  _ 계정 ID: 584310482982
 
 ### ② AWS Organizations 설정
 - [https://console.aws.amazon.com/organizations/]접속 
-- Management Account 생성 확인
-- 프로젝트용 계정 Next Big Thing 생성 확인
+- 조직(Organization) 및 Management Account 확인
+- 프조직에 연결된 계정 확인
+  _ 계정 이름: NextBigThing-Team Management Account
+  _ 계정 ID: 584310482982
+- 프로젝트용 계정 확인
+  _ 계정 이름: Next Big Thing
+  _ 계정 ID: 793820266164
 - Organizations의 Advanced features 활성화 완료
+
+### ③ 프로젝트 계정 접속
+- AWS Settings 접속
+- 왼쪽 메뉴에서 프로젝트(Projects) 선택
+- 프로젝트 목록에서 Next Big Thing 확인
+- AWS Console – 클라우드 인프라 생성 및 관리 버튼 클릭
+- AWS Management Console 접속 확인
+  _ 계정 이름: Next Big Thing
+  _ 계정 ID: 793820266164
+  _ 접근 역할: AccountFullAccessRole
 
 ### ③ 서울 리전 설정
 - AWS 콘솔의 리전 표시 설정에서 서울 리전 추가
+- 상단 리전 선택 메뉴에서 아시아 태평양(서울) 선택
 - 리전 코드: ap-northeast-2
 - 서울 리전 선택 후 VPC 콘솔 접속 확인
 
@@ -62,6 +81,8 @@
 - **루트 계정**: AWS 가입 시 생성되는 최고 권한 계정입니다. MFA 설정 후 평소에는 사용하지 않습니다.
 - **가상MFA (Virtual Multi-Factor Authentication)**: 스마트폰의 인증 앱을 이용해 일회용 인증 코드를 생성하는 비밀번호 외에 추가 인증 수단을 요구하는 보안 방식입니다.
 - **Authenticator app**: Microsoft Authenticator와 같은 인증 앱으로, AWS 로그인 시 추가 인증 코드를 제공합니다.
+- **Root 사용자**: AWS 계정의 소유자
+- **IAM User**: AWS 계정을 사용하는 개별 사용자
 
 <br><br>
 
