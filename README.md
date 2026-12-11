@@ -528,10 +528,22 @@ git push
 
 과제용 주요 인프라 리소스의 종료 및 삭제를 진행하였다. Elastic IP는 목록 확인 후 삭제 대상이 없음을 확인하였다. 과제에서 사용하지 않은 AWS 계정 및 기본 리소스는 삭제하지 않았다.
 
-- [x] EC2 인스턴스 `terminated` 상태 확인
+- [x] EC2 인스턴스 terminated 상태 확인
 - [x] EBS 볼륨 삭제 완료
 - [x] Elastic IP 미할당 확인 (N/A)
 - [x] Internet Gateway, Subnet, Route Table, Security Group, VPC 삭제 확인
 - [x] 키 페어 삭제 완료
 - [x] Billing Dashboard USD 0.00 확인
 - [x] GitHub 최종 push 완료
+
+
+>Billing에서 예상치 못한 비용이 발생하면 먼저 Bills와 Cost Explorer를 통해 어떤 서비스와 리전에서 비용이 발생했는지 확인하겠습니다.
+
+>EC2 한 대에 트래픽이 집중되는 것이 병목입니다.(CPU와 메모리 사용량이 증가, 응답 속도가 느려짐, 웹서비스 전체가 중단) ALB (로드 밸런서)<dr>
+Target Group: 요청을 전달할 EC2 서버들의 목록<dr>
+Health Check: 서버가 정상적으로 응답하는지 검사하는 기능
+
+>권한 부족 문제( 오류 메시지 확인, 어떤 권한이 필요한지 확인, IAM 정책 확인, 필요한 권한만 추가)
+
+>- Security Group: 누가 네트워크를 통해 서버에 접속할 수 있는가?
+ - IAM: 누가 AWS 서비스를 사용하고 어떤 작업을 할 수 있는가?
