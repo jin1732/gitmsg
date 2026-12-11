@@ -262,7 +262,12 @@ EC2 인스턴스를 외부에서 접속 가능하게 하려면 격리된 네트�
 
 - **서브넷 연결** 탭 → **서브넷 연결 편집** → assignment-public-subnet 선택
 
-> **서브넷 연결 (Route Table Association)**: 라우팅 테이블과 서브넷을 연결하는 작업입니다. 연결이 되어야 해당 서브넷의 트래픽이 라우팅 테이블의 규칙을 따릅니다. 프라이빗 서브넷은 별도로 IGW로의 경로를 설정하지 않아 외부 통신이 차단됩니다.
+> **서브넷 연결 (Route Table Association)**
+라우팅 테이블과 서브넷을 연결하여, 해당 서브넷의 네트워크 트래픽이 지정된 라우팅 규칙을 따르도록 설정한다.<dr>  
+   - assignment-rt를 assignment-public-subnet에 연결한다.
+   - Public Subnet에 0.0.0.0/0 → Internet Gateway 경로를 적용하여 인터넷 통신이 가능하도록 한다.
+   - 10.0.0.0/16 → local 경로를 통해 VPC 내부 통신을 지원한다.
+   - Private Subnet은 Internet Gateway로 직접 향하는 경로를 설정하지 않는다. 외부 인터넷으로 나가는 통신이 필요한 경우 일반적으로 NAT Gateway를 사용한다.
 
 ![라우팅 테이블 설정 완료](images/04-assignment-route-table.png)
 
@@ -279,7 +284,7 @@ EC2 인스턴스를 외부에서 접속 가능하게 하려면 격리된 네트�
 
 <br><br>
 
->## 6. 보안 그룹 + EC2 생성 + SSH 접속
+>## 6. EC2 생성 + 보안 그룹 + SSH 접속
 
 ### ① EC2 인스턴스 생성
 
@@ -304,7 +309,7 @@ EC2 인스턴스를 외부에서 접속 가능하게 하려면 격리된 네트�
 
 SSH 접속은 관리자 IP만 허용하고, 웹 서비스 접속을 위해 HTTP 80번 포트를 외부에 개방했습니다.
 
-### ③ SSH 접속
+### ③ SSH(Secure Shell) 접속
 
 Mac 터미널에서 키 파일의 권한을 설정한 후 EC2에 접속했습니다.
 
@@ -384,6 +389,14 @@ Public Subnet에 배치한 EC2 인스턴스의 외부 인터넷 아웃바운드 
 
 > ⚠️ 외부 브라우저에서 Nginx 페이지에 접속한 것은 인바운드 통신 확인이며, 아웃바운드 통신 성공의 증거로 대체할 수 없다. Nginx 패키지 설치(sudo dnf install nginx -y) 과정에서 EC2가 외부 dnf 저장소에 접근한 것이 아웃바운드 통신의 간접 증거이나, curl -I https://example.com 실행 결과 스크린샷은 별도로 확보하지 못하였다.
 
+**EC2 통신 확인 (내부·인바운드·아웃바운드)**
+
+![EC2 통신 확인](images/13-nginx-net-check.png)
+
+**Overall Workflow**
+
+![전체 작업 순서](images/12-nginx-Overall%20Workflow.png)
+
 ### 학습한 주요 용어
 - **sudo**: '관리자 권한'으로 실행하겠다는 뜻입니다. 프로그램 설치처럼 시스템을 변경하는 작업에 꼭 필요합니다.
 - **dnf**: 프로그램을 설치, 업데이트, 삭제하는 '패키지 매니저' 도구입니다.
@@ -413,7 +426,7 @@ Public Subnet에 배치한 EC2 인스턴스의 외부 인터넷 아웃바운드 
 
 | 번호 | 흐름 | 경로 |
 |---|---|---|
-| ① | 인바운드 요청 (외부 → 내부) | 외부 사용자 → IGW → Route Table (0.0.0.0/0 → IGW 경로 판단) → Security Group → EC2(Nginx), TCP 80 |
+| ① | 인바운드 요청 (외부 → 내부) | 외부 사용자 → IGW → EC2 Public IP/Private IP 매핑 → Security Group 검사 → EC2(Nginx), TCP 80 |
 | ② | 응답 (내부 → 외부) | EC2(Nginx) → Route Table (0.0.0.0/0 → IGW) → IGW → 외부 사용자 (Welcome 페이지 제공), HTTP TCP 80 |
 | ③ | 아웃바운드 (내부 → 외부) | EC2 → Route Table (0.0.0.0/0 → IGW) → IGW → 외부 인터넷 (OS 업데이트, 패키지 다운로드, 외부 API 호출 등) |
 | ④ | 내부 통신 (VPC 내부) | EC2 ← 내부 리소스, Route Table (10.0.0.0/16 → local), 서브넷 간 통신, 인터넷 미사용 |
