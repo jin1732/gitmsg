@@ -426,7 +426,7 @@ Public Subnet에 배치한 EC2 인스턴스의 외부 인터넷 아웃바운드 
 
 | 번호 | 흐름 | 경로 |
 |---|---|---|
-| ① | 인바운드 요청 (외부 → 내부) | 외부 사용자 → IGW → EC2 Public IP/Private IP 매핑 → Security Group 검사 → EC2(Nginx), TCP 80 |
+| ① | 인바운드 요청 (외부 → 내부) | 외부 사용자 → IGW → VPC 라우팅 경로(Route Table) → EC2 Public IP/Private IP 매핑 → Security Group 검사 → EC2(Nginx), TCP 80
 | ② | 응답 (내부 → 외부) | EC2(Nginx) → Route Table (0.0.0.0/0 → IGW) → IGW → 외부 사용자 (Welcome 페이지 제공), HTTP TCP 80 |
 | ③ | 아웃바운드 (내부 → 외부) | EC2 → Route Table (0.0.0.0/0 → IGW) → IGW → 외부 인터넷 (OS 업데이트, 패키지 다운로드, 외부 API 호출 등) |
 | ④ | 내부 통신 (VPC 내부) | EC2 ← 내부 리소스, Route Table (10.0.0.0/16 → local), 서브넷 간 통신, 인터넷 미사용 |
